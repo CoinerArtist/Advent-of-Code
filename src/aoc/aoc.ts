@@ -2,7 +2,6 @@ import { getInput, getPuzzle, submitAnswer } from "./request.ts";
 import { toyear, today, isValidDate } from "./day.ts"
 
 import { copySync, existsSync } from "@std/fs";
-import { copy, readerFromStreamReader } from "@std/io";
 import { red } from "@std/fmt/colors";
 
 const session = Deno.readTextFileSync("./.session").split("\n", 1)[0].trim()
@@ -33,8 +32,8 @@ async function run(year: number, day: number){
     Deno.chdir(`./${year}/${day}`)
     const cmd = new Deno.Command(Deno.execPath(), {args: ["--allow-read", "--allow-write", "main.ts"], stdout: "piped", stderr: "piped"}).spawn()
     
-    copy(readerFromStreamReader(cmd.stdout.getReader()), Deno.stdout);
-    copy(readerFromStreamReader(cmd.stderr.getReader()), Deno.stderr);
+    cmd.stdout.pipeTo(Deno.stdout.writable);
+    cmd.stderr.pipeTo(Deno.stderr.writable);
 
     const {code} = await cmd.status
     console.log("Done.")
