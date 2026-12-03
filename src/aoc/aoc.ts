@@ -32,10 +32,11 @@ async function run(year: number, day: number){
     Deno.chdir(`./${year}/${day}`)
     const cmd = new Deno.Command(Deno.execPath(), {args: ["--allow-read", "--allow-write", "main.ts"], stdout: "piped", stderr: "piped"}).spawn()
     
-    cmd.stdout.pipeTo(Deno.stdout.writable);
-    cmd.stderr.pipeTo(Deno.stderr.writable);
+    cmd.stdout.pipeTo(Deno.stdout.writable, {preventClose: true});
+    cmd.stderr.pipeTo(Deno.stderr.writable, {preventClose: true});
 
     const {code} = await cmd.status
+
     console.log("Done.")
     Deno.exit(code)
 }
